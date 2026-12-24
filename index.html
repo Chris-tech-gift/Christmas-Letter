@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Merry Christmas Letter</title>
+
 <style>
     :root {
 --red: #c92a3d;
@@ -23,11 +24,13 @@
         color: var(--ink)
         overflow hidden;
         }
-        #snowCanvs {
+        #snowCanvas {
             position: fixed;
             inset: 0;
+            width: 100vw;
+            height: 100vh;
             pointer-events: none;
-            z-index: 1;
+            z-index: 9999;
         }
         .card {
             position: relative;
@@ -107,13 +110,14 @@
             <div class="btns">
                 <button class="open-btn" id="openBtn" type="button">Open Letter💌</button>
                 <button class="wish-btn" id="wishBtn" type="button">More Snow❄️</button>
+               
             </div>
             
             <div class="letter" id="letter">
                 May this Christmas bring you peace, laughter, good health, and every happiness you deserve.✨🤍
             </div>
         </main>
-
+<audio id="bgm" src="song.mp3" loop preload="auto"></audio>
         <script>
             const canvas = document.getElementById("snowCanvas");
             const ctx = canvas.getContext("2d");
@@ -131,7 +135,7 @@
                 for (let i = 0; i < count; i++) {
                     flakes.push({
                         x: Math.random() * canvas.width,
-                        y: -20 - Math.random() * canvas.height,
+                        y: Math.random() * canvas.height,
                         r: 2 + Math.random() * 4,
                         vy: 1 + Math.random() * 2.5,
                         vx: (Math.random() - 0.5) * 1.2,
@@ -142,30 +146,52 @@
 
             (function loop() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = "rgba(255,255,255,0.88)";
-                flakes = flakes.filter((f) => f.y < canvas.height + 20);
-                for (const f of flakes) {
-                    f.x += f.vx;
-                    f.y += f.vy;
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fill();
-                }
+              ctx.save();
+ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+ctx.shadowColor = "rgba(180, 50, 70, 0.35)";
+ctx.shadowBlur = 4;
+
+for (const f of flakes) {
+  f.x += f.vx;
+  f.y += f.vy;
+
+  
+  if (f.y > canvas.height + 20) {
+    f.y = -15;
+    f.x = Math.random() * canvas.width;
+  }
+  if (f.x > canvas.width + 20) f.x = -15;
+  if (f.x < -20) f.x = canvas.width + 15;
+
+  ctx.beginPath();
+  ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+  ctx.fill();
+}
+ctx.restore();
+                    
                 if (flakes.length < 70) addSnow(15);
                 requestAnimationFrame(loop);
             }) ();
+const bgm = document.getElementById("bgm");
 
-            document.getElementById("openBtn").addEventListener("click", () => {
-                const letter = document.getElementById("letter");
-                const tree = document.getElementById("tree");
-                letter.style.display = "block";
-                tree.style.transform = "scale(1.15)";
-                addSnow(60);
-            });
+document.getElementById("openBtn").addEventListener("click", () => {
+const letter = document.getElementById("letter");
+const tree = document.getElementById("tree");
+if (letter) letter.style.display = "block";
+if (tree) tree.style.transform = "scale(1.15)";
+addSnow(60);
 
-            document.getElementById("wishBtn").addEventListener("click", () => {
-                addSnow(80);
-            });
+if (bgm) {
+    bgm.volume = 0.5;
+    bgm.play().catch(() => {
+
+    });
+}
+});
+
+document.getElementById("wishBtn").addEventListener("click", () => {
+addSnow(80);
+});
         </script>
     </body>
     </html>
